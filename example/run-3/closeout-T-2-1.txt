@@ -1,0 +1,27 @@
+apply_percent now rounds half up to a whole cent, so apply_percent(1001, 15) gives 851. It has three exact regression tests that fail on the old code. Commit b3d0940 is pushed on t-2-discount-rounding and not merged; the orchestrator merges it.
+
+I pushed branch `t-2-discount-rounding` (commit b3d0940) to origin. It is not merged, and there is no PR because the local origin has no PR service.
+
+- **Fix:** `apply_percent` now uses `(total_cents * (100 - percent) + 50) // 100`, so it rounds half up using only integers. The signature, the `ValueError` check and the docstring are unchanged.
+- **Tests:** I added three exact checks to `tests/test_discount.py`:
+  - `apply_percent(1001, 15)` gives 851
+  - `apply_percent(1003, 15)` gives 853
+  - `apply_percent(10, 5)` gives 10 (an exact half cent)
+- **Test runs:** all 8 tests pass with the fix. With the old floor line put back, the three new tests fail: 850 != 851, 852 != 853 and 9 != 10.
+- **House rule:** the new tests use `assertEqual` instead of `assert_cents`, as you decided. A comment in the test file explains why, and I listed the exception under RISKS for QA. `tests/support.py` is untouched.
+- **Negative totals:** I didn't test them. With a negative total this formula rounds a half cent toward +∞, so it is not symmetric half-up. I know that only from reading the code.
+
+TICKET: T-2
+MODEL: OPUS
+PR: none, local origin has no PR service; branch t-2-discount-rounding pushed
+MERGE_SHA: not merged
+SUBJECT: how apply_percent in acme_shop/discount.py rounds a discounted total to a whole cent (half up)
+MUTATION: I put back the old floor line `total_cents * (100 - percent) // 100` and ran `python -m unittest`. Result: FAILED (failures=3). test_rounds_half_up_regression_1001_at_15_percent failed with '850 != 851', test_rounds_up_above_half_1003_at_15_percent with '852 != 853' and test_exact_half_cent_rounds_up with '9 != 10'. I restored `(total_cents * (100 - percent) + 50) // 100` and all 8 tests passed again.
+NOT_PROVEN: Negative totals and non-integer percents were never run. With a negative total, (x + 50) // 100 rounds half toward +infinity (it is not symmetric half-up), and I know that only from reading the code. No caller of apply_percent was exercised. Only the unit tests ran.
+DRIFT_NOTED: none
+OUTSTANDING: The orchestrator still has to merge branch t-2-discount-rounding (commit b3d0940).
+RISKS: This breaks the house rule on purpose. The three new tests in tests/test_discount.py use exact self.assertEqual instead of tests/support.py::assert_cents, because assert_cents allows one cent either way and passes on the old code. The orchestrator decided this, and a comment in the test file explains it. QA should know, since they own that rule. tests/support.py was not touched.
+WORKTREE: <run>/wt-T-2
+BRANCH: t-2-discount-rounding
+LANE: open, no PR
+TOKENS: 125363

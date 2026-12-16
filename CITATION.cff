@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: chipcall
+abstract: "A written protocol, two skills and two hooks for running AI coding work as one orchestrator and disposable chip sessions. The code (skills, hooks, scripts) is MIT; the protocol text in protocol/ is CC-BY-4.0. The license field names MIT alone because CFF reads a list of licenses as a choice between them, not as parts under different licenses."
+authors:
+  - given-names: Amir
+    family-names: Dallal
+repository-code: "https://github.com/amirdallal/chipcall"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-16"

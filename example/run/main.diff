@@ -1,0 +1,89 @@
+diff --git a/acme_shop/discount.py b/acme_shop/discount.py
+index ecf6914..2c824ab 100644
+--- a/acme_shop/discount.py
++++ b/acme_shop/discount.py
+@@ -5,4 +5,4 @@ def apply_percent(total_cents, percent):
+     """Return total_cents with `percent` taken off, rounded half up to a whole cent."""
+     if not 0 <= percent <= 100:
+         raise ValueError("percent must be between 0 and 100")
+-    return total_cents * (100 - percent) // 100
++    return (total_cents * (100 - percent) + 50) // 100
+diff --git a/acme_shop/shipping.py b/acme_shop/shipping.py
+new file mode 100644
+index 0000000..43ad695
+--- /dev/null
++++ b/acme_shop/shipping.py
+@@ -0,0 +1,12 @@
++"""Shipping cost. Money is whole cents (int) everywhere."""
++
++FREE_SHIPPING_MIN_CENTS = 5000
++FLAT_SHIPPING_CENTS = 499
++
++
++def shipping_cents(subtotal_cents):
++    if subtotal_cents < 0:
++        raise ValueError("subtotal must be >= 0")
++    if subtotal_cents >= FREE_SHIPPING_MIN_CENTS:
++        return 0
++    return FLAT_SHIPPING_CENTS
+diff --git a/tests/test_discount.py b/tests/test_discount.py
+index e235d88..723d557 100644
+--- a/tests/test_discount.py
++++ b/tests/test_discount.py
+@@ -2,15 +2,20 @@ import unittest
+ 
+ from acme_shop.discount import apply_percent
+ 
+-# Golden values for the rounding cases.
+-CASES = [(1001, 15), (1999, 15), (250, 33)]
+-GOLDEN = {case: apply_percent(*case) for case in CASES}
++# Expected values worked out by hand, not from apply_percent.
++CASES = [
++    ((1001, 15), 851),   # 850.85 rounds up
++    ((1999, 15), 1699),  # 1699.15 rounds down
++    ((250, 33), 168),    # 167.50 sits on a half cent, rounds up
++    ((1000, 15), 850),   # 850.00 exact
++]
+ 
+ 
+ class DiscountTest(unittest.TestCase):
+     def test_rounds_half_up(self):
+-        for case in CASES:
+-            self.assertEqual(apply_percent(*case), GOLDEN[case])
++        for case, expected in CASES:
++            with self.subTest(case=case):
++                self.assertEqual(apply_percent(*case), expected)
+ 
+     def test_rejects_more_than_100_percent(self):
+         with self.assertRaises(ValueError):
+diff --git a/tests/test_shipping.py b/tests/test_shipping.py
+new file mode 100644
+index 0000000..a754e75
+--- /dev/null
++++ b/tests/test_shipping.py
+@@ -0,0 +1,25 @@
++import unittest
++
++from acme_shop.shipping import shipping_cents
++
++
++class ShippingTest(unittest.TestCase):
++    def test_just_under_the_threshold_pays_shipping(self):
++        self.assertEqual(shipping_cents(4999), 499)
++
++    def test_exactly_at_the_threshold_ships_free(self):
++        self.assertEqual(shipping_cents(5000), 0)
++
++    def test_above_the_threshold_ships_free(self):
++        self.assertEqual(shipping_cents(12000), 0)
++
++    def test_empty_order_pays_shipping(self):
++        self.assertEqual(shipping_cents(0), 499)
++
++    def test_rejects_a_negative_subtotal(self):
++        with self.assertRaises(ValueError):
++            shipping_cents(-1)
++
++
++if __name__ == "__main__":
++    unittest.main()

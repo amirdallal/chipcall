@@ -1,0 +1,16 @@
+{
+  "name": "chipcall",
+  "owner": {
+    "name": "Amir Dallal"
+  },
+  "description": "A protocol, skills and hooks for running AI coding work as one orchestrator and disposable chip sessions.",
+  "plugins": [
+    {
+      "name": "chipcall",
+      "description": "Run AI coding work as one orchestrator and disposable chip sessions: a written protocol, two skills, a heavy-job queue and a lane guard.",
+      "version": "0.1.0",
+      "source": "./",
+      "category": "workflow"
+    }
+  ]
+}

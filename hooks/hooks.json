@@ -1,0 +1,85 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "export PYTHONUTF8=1; S=\"${CLAUDE_PLUGIN_ROOT}/hooks/lane_guard.py\"; for c in python3 python; do p=$(command -v $c 2>/dev/null) || continue; case \"$p\" in *WindowsApps*) continue;; esac; exec \"$c\" \"$S\"; done; if command -v py >/dev/null 2>&1; then exec py -3 \"$S\"; fi; echo 'chipcall: Python 3 was not found, so the lane guard and the heavy-job queue are OFF. Install Python 3 and restart Claude Code.' >&2; exit 0",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "export PYTHONUTF8=1; S=\"${CLAUDE_PLUGIN_ROOT}/hooks/heavy_job_queue.py\"; for c in python3 python; do p=$(command -v $c 2>/dev/null) || continue; case \"$p\" in *WindowsApps*) continue;; esac; exec \"$c\" \"$S\" acquire; done; if command -v py >/dev/null 2>&1; then exec py -3 \"$S\" acquire; fi; echo 'chipcall: Python 3 was not found, so the lane guard and the heavy-job queue are OFF. Install Python 3 and restart Claude Code.' >&2; exit 0",
+            "timeout": 150
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "export PYTHONUTF8=1; S=\"${CLAUDE_PLUGIN_ROOT}/hooks/heavy_job_queue.py\"; for c in python3 python; do p=$(command -v $c 2>/dev/null) || continue; case \"$p\" in *WindowsApps*) continue;; esac; exec \"$c\" \"$S\" release; done; if command -v py >/dev/null 2>&1; then exec py -3 \"$S\" release; fi; echo 'chipcall: Python 3 was not found, so the lane guard and the heavy-job queue are OFF. Install Python 3 and restart Claude Code.' >&2; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "export PYTHONUTF8=1; S=\"${CLAUDE_PLUGIN_ROOT}/hooks/heavy_job_queue.py\"; for c in python3 python; do p=$(command -v $c 2>/dev/null) || continue; case \"$p\" in *WindowsApps*) continue;; esac; exec \"$c\" \"$S\" release; done; if command -v py >/dev/null 2>&1; then exec py -3 \"$S\" release; fi; echo 'chipcall: Python 3 was not found, so the lane guard and the heavy-job queue are OFF. Install Python 3 and restart Claude Code.' >&2; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "export PYTHONUTF8=1; S=\"${CLAUDE_PLUGIN_ROOT}/hooks/heavy_job_queue.py\"; for c in python3 python; do p=$(command -v $c 2>/dev/null) || continue; case \"$p\" in *WindowsApps*) continue;; esac; exec \"$c\" \"$S\" end; done; if command -v py >/dev/null 2>&1; then exec py -3 \"$S\" end; fi; echo 'chipcall: Python 3 was not found, so the lane guard and the heavy-job queue are OFF. Install Python 3 and restart Claude Code.' >&2; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "export PYTHONUTF8=1; S=\"${CLAUDE_PLUGIN_ROOT}/hooks/heavy_job_queue.py\"; for c in python3 python; do p=$(command -v $c 2>/dev/null) || continue; case \"$p\" in *WindowsApps*) continue;; esac; exec \"$c\" \"$S\" end; done; if command -v py >/dev/null 2>&1; then exec py -3 \"$S\" end; fi; echo 'chipcall: Python 3 was not found, so the lane guard and the heavy-job queue are OFF. Install Python 3 and restart Claude Code.' >&2; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "export PYTHONUTF8=1; S=\"${CLAUDE_PLUGIN_ROOT}/hooks/heavy_job_queue.py\"; for c in python3 python; do p=$(command -v $c 2>/dev/null) || continue; case \"$p\" in *WindowsApps*) continue;; esac; exec \"$c\" \"$S\" end; done; if command -v py >/dev/null 2>&1; then exec py -3 \"$S\" end; fi; echo 'chipcall: Python 3 was not found, so the lane guard and the heavy-job queue are OFF. Install Python 3 and restart Claude Code.' >&2; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

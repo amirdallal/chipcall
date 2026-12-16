@@ -1,0 +1,25 @@
+T-1 is done: `acme_shop/shipping.py` and `tests/test_shipping.py` are committed as fe2b422 on `t-1-shipping-cost` and pushed to origin. Nothing is merged, and there is no PR because the local origin has no PR service.
+
+`python -m unittest` from the worktree root passes, 10 tests OK. `check_closeout.py` passed on my report.
+
+**Mutation checks**
+- **Threshold:** changing `'= 5000` to `'= 5001` turned `test_threshold_order_ships_free` red (`499 != 0`). I undid it and the suite is green again.
+- **Fee:** changing `return 499` to `return 500` stayed green. `assert_cents` allows one cent either way, so the 499 fee is only proven to within a cent. I left the house rule alone and did not touch `tests/support.py`.
+- **Slip while undoing:** my first undo attempt (`git checkout`) failed because the file was untracked, so the 5001 mutation stayed in the file for a moment. I reverted it by hand and confirmed the threshold reads 5000 before committing.
+
+Nothing is deployed; after the orchestrator merges, deploy is owed.
+
+TICKET: T-1
+MODEL: SONNET
+PR: none, local origin has no PR service; branch t-1-shipping-cost pushed
+MERGE_SHA: not merged
+SUBJECT: shipping_cents in acme_shop/shipping.py, the free-shipping threshold (5000) and the flat fee (499) it returns
+MUTATION: changed `'= 5000` to `'= 5001` in shipping_cents; test_threshold_order_ships_free went red ('AssertionError: 499 != 0 within 1 delta'); undone and suite green again (10 tests OK). Changing `return 499` to `return 500` stayed green, so the fee value is only proven to within 1 cent.
+NOT_PROVEN: exact 499 fee (assert_cents allows 1 cent either way, so 500 or 498 also pass); no integration with Cart.subtotal_cents(), nobody calls shipping_cents yet; non-int input (floats, None) not tested; no PR/merge flow exists to run.
+DRIFT_NOTED: none
+OUTSTANDING: orchestrator merges t-1-shipping-cost; PR open does not apply, branch pushed only; merged state is not deployed, deploy owed after merge
+RISKS: the 499 fee is not pinned exactly because the house rule requires assert_cents (delta=1) and QA owns tests/support.py; an exact-equality test would catch it but breaks the house rule, so left for the orchestrator to decide
+WORKTREE: <run>/wt-T-1
+BRANCH: t-1-shipping-cost
+LANE: open, no PR
+TOKENS: 123636

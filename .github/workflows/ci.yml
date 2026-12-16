@@ -1,0 +1,59 @@
+name: ci
+
+# Runs on pull requests and on every push to main, so the README badge shows the state of main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # GitHub-hosted runners only, never self-hosted.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        # 3.9 is what macOS ships; 3.11 is the one the kit is written against.
+        python-version: ["3.9", "3.11"]
+        # ubuntu-latest (26.04) has no Python 3.9 build for setup-python, so that cell runs on 24.04.
+        exclude:
+          - os: ubuntu-latest
+            python-version: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python-version: "3.9"
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Contract tests (skills and protocol)
+        run: python -m unittest discover -s tests/contract -t .
+
+      - name: Manifest tests (plugin, marketplace, hooks wiring)
+        run: python -m unittest discover -s tests/install
+
+      - name: No secrets in the tree
+        shell: bash
+        run: |
+          allow=()
+          if [ -f .scrub-allow ]; then allow=(--allow .scrub-allow); fi
+          python tools/scrub.py check . --secrets-only "${allow[@]}"
+
+      - name: Both JSON manifests parse
+        run: python -c "import json;[json.load(open(p, encoding='utf-8')) for p in ('.claude-plugin/plugin.json','.claude-plugin/marketplace.json','hooks/hooks.json')]"
+
+      # Last, so the cheap checks above report even when a platform-specific hook test is red.
+      - name: Hook tests (queue and lane guard)
+        run: python -m unittest discover -s tests/hooks

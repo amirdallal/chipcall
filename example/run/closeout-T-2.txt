@@ -1,0 +1,25 @@
+The T-2 rounding fix is committed (f6ac15b) and the branch `t-2-discount-rounding` is pushed to the local origin. There's no PR service here, so it's not merged.
+
+- **Fix:** `apply_percent` in `acme_shop/discount.py` now returns `(total_cents * (100 - percent) + 50) // 100`. That rounds half up and stays in integer arithmetic. The signature, the docstring and the `ValueError` check are unchanged. `apply_percent(1001, 15)` now returns 851.
+- **Test:** `tests/test_discount.py` no longer builds `GOLDEN` from `apply_percent` itself. `CASES` now holds expected values I worked out by hand:
+  - (1001, 15) → 851, rounds up
+  - (1999, 15) → 1699, rounds down
+  - (250, 33) → 168, sits exactly on a half cent
+  - (1000, 15) → 850, exact
+  `test_rejects_more_than_100_percent` is kept.
+- **Proof the test can fail:** `python -m unittest` passes on the fix (4 tests OK). With the old floor line put back, 2 cases fail: `850 != 851` and `167 != 168`. After restoring the fix it passes again.
+
+TICKET: T-2
+MODEL: OPUS
+PR: none, local origin has no PR service; branch t-2-discount-rounding pushed
+MERGE_SHA: not merged
+SUBJECT: the discounted total in cents that apply_percent returns, rounded half up to a whole cent
+MUTATION: put the old line `return total_cents * (100 - percent) // 100` back in acme_shop/discount.py; test_rounds_half_up went red on 2 cases, (1001, 15) with `AssertionError: 850 != 851` and (250, 33) with `AssertionError: 167 != 168`; fix restored, 4 tests OK
+NOT_PROVEN: negative total_cents was not tested, and it rounds toward +inf on a half cent; callers of apply_percent outside its tests were not run; the 0% and 100% edges were not tested
+DRIFT_NOTED: none
+OUTSTANDING: no PR service, so a review and merge of branch t-2-discount-rounding are owed
+RISKS: totals change by up to +1 cent for any discount whose result has a fractional cent of .50 or more; anything that stored or compared the old floored values would differ
+WORKTREE: <run>/wt-T-2
+BRANCH: t-2-discount-rounding
+LANE: open, no PR
+TOKENS: 141932

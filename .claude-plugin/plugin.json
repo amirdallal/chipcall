@@ -1,0 +1,11 @@
+{
+  "name": "chipcall",
+  "description": "Run AI coding work as one orchestrator and disposable chip sessions: a written protocol, two skills, a heavy-job queue and a lane guard.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Amir Dallal"
+  },
+  "repository": "https://github.com/amirdallal/chipcall",
+  "license": "MIT AND CC-BY-4.0",
+  "keywords": ["orchestration", "worktrees", "hooks", "workflow"]
+}

@@ -1,0 +1,84 @@
+diff --git a/acme_shop/discount.py b/acme_shop/discount.py
+index ecf6914..db9a340 100644
+--- a/acme_shop/discount.py
++++ b/acme_shop/discount.py
+@@ -5,4 +5,5 @@ def apply_percent(total_cents, percent):
+     """Return total_cents with `percent` taken off, rounded half up to a whole cent."""
+     if not 0 <= percent <= 100:
+         raise ValueError("percent must be between 0 and 100")
+-    return total_cents * (100 - percent) // 100
++    # Integer half-up: add half a cent (50 hundredths) before flooring to whole cents.
++    return (total_cents * (100 - percent) + 50) // 100
+diff --git a/acme_shop/shipping.py b/acme_shop/shipping.py
+new file mode 100644
+index 0000000..188423a
+--- /dev/null
++++ b/acme_shop/shipping.py
+@@ -0,0 +1,10 @@
++"""Shipping cost. Money is whole cents (int)."""
++
++
++def shipping_cents(subtotal_cents):
++    """Return the shipping cost in cents: free from 5000 cents up, otherwise 499 cents."""
++    if subtotal_cents < 0:
++        raise ValueError("subtotal_cents must not be negative")
++    if subtotal_cents >= 5000:
++        return 0
++    return 499
+diff --git a/tests/test_discount.py b/tests/test_discount.py
+index cce5412..2828fa8 100644
+--- a/tests/test_discount.py
++++ b/tests/test_discount.py
+@@ -11,6 +11,18 @@ class DiscountTest(unittest.TestCase):
+     def test_full_discount_is_free(self):
+         assert_cents(self, apply_percent(1000, 100), 0)
+ 
++    # T-2 regression checks. These use exact assertEqual, not assert_cents: assert_cents allows
++    # one cent either way, so it passes on the old floor code (850 vs 851). The ticket needs a
++    # check that fails on the old code, so these three stay exact (orchestrator's decision).
++    def test_rounds_half_up_regression_1001_at_15_percent(self):
++        self.assertEqual(apply_percent(1001, 15), 851)  # 850.85 -> 851
++
++    def test_rounds_up_above_half_1003_at_15_percent(self):
++        self.assertEqual(apply_percent(1003, 15), 853)  # 852.55 -> 853
++
++    def test_exact_half_cent_rounds_up(self):
++        self.assertEqual(apply_percent(10, 5), 10)  # 9.5 -> 10
++
+     def test_rejects_more_than_100_percent(self):
+         with self.assertRaises(ValueError):
+             apply_percent(1000, 101)
+diff --git a/tests/test_shipping.py b/tests/test_shipping.py
+new file mode 100644
+index 0000000..534ad14
+--- /dev/null
++++ b/tests/test_shipping.py
+@@ -0,0 +1,28 @@
++import unittest
++
++from acme_shop.shipping import shipping_cents
++from tests.support import assert_cents
++
++
++class ShippingTest(unittest.TestCase):
++    def test_threshold_order_ships_free(self):
++        assert_cents(self, shipping_cents(5000), 0)
++
++    # The fee checks use assertEqual, not assert_cents: assert_cents allows one
++    # cent either way, which would let a 500 or 498 fee pass. The fee is exact.
++    def test_just_under_threshold_pays_shipping(self):
++        self.assertEqual(shipping_cents(4999), 499)
++
++    def test_empty_order_pays_shipping(self):
++        self.assertEqual(shipping_cents(0), 499)
++
++    def test_large_order_ships_free(self):
++        assert_cents(self, shipping_cents(1000000), 0)
++
++    def test_rejects_negative_subtotal(self):
++        with self.assertRaises(ValueError):
++            shipping_cents(-1)
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -1,0 +1,4 @@
+{"name":"chipcall","tagline":"One session plans. The others each work in their own copy.","subline":"When a session is done, it tells you what it did, and what it didn't.",
+ "before":{"title":"Too many tabs open","lines":["Five agents, one folder","They step on each other","You can't tell who did what"]},
+ "tool":{"title":"One plans, others build","lines":["You talk to one session","It hands out the tasks","Each works in its own copy"]},
+ "after":{"title":"You know what happened","lines":["Each one tells you what it did","And what it couldn't prove","You check it, then merge"]}}

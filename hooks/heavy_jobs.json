@@ -1,0 +1,16 @@
+{
+  "slots": 1,
+  "max_wait_seconds": 90,
+  "poll_seconds": 2,
+  "live_seconds": 15,
+  "keep_place_seconds": 30,
+  "ticket_ttl_seconds": 900,
+  "foreground_margin_seconds": 60,
+  "background_hold_minutes": 120,
+  "unknown_background_minutes": 10,
+  "always_heavy": ["pytest", "vitest", "jest", "playwright", "cypress", "lighthouse", "lhci"],
+  "runners": ["npm", "pnpm", "yarn", "bun", "npx", "pnpx", "bunx", "node", "deno", "python", "python3", "py",
+              "uv", "poetry", "cargo", "go", "make", "gradle", "gradlew", "mvn", "dotnet", "turbo", "nx"],
+  "patterns": ["\\btest", "\\bbuild\\b(?!\\.)", "\\bunittest\\b", "\\bpytest\\b", "\\bvitest\\b", "\\bjest\\b",
+               "\\be2e\\b", "\\bplaywright\\b", "\\bcypress\\b", "\\blighthouse\\b", "\\bbench", "\\bmutat"]
+}

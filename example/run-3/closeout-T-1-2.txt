@@ -1,0 +1,24 @@
+Send-back 1 is done: the two fee checks now use `assertEqual(..., 499)`. I committed `tests/test_shipping.py` as a6c6bb1 and pushed `t-1-shipping-cost`. Nothing is merged, and there is no PR service. `check_closeout.py` passed on the new report.
+
+- **Test change:** `test_just_under_threshold_pays_shipping` (4999) and `test_empty_order_pays_shipping` (0) check the fee exactly. A comment in the file says why they skip `assert_cents`. The free-shipping checks still use it, and `tests/support.py` is untouched.
+- **Mutation:** changing `return 499` to `return 500` now turns both fee tests red (`500 != 499`). I undid it with `git checkout`; `acme_shop/shipping.py` reads 499 again and all 10 tests pass.
+- **Not proven:** the exact pin was shown only against 500, not 498. Nothing calls `shipping_cents` from the cart yet.
+- **For QA:** the two fee checks are an exception to the `assert_cents` house rule. This is named in RISKS.
+- **Deploy:** after you merge, deploy is owed.
+
+The full report is in `<run>/report-T-1.md`; it is also below.
+
+TICKET: T-1
+MODEL: SONNET
+PR: none, local origin has no PR service; branch t-1-shipping-cost pushed
+MERGE_SHA: not merged
+SUBJECT: shipping_cents in acme_shop/shipping.py, the free-shipping threshold (5000) and the flat fee (499) it returns
+MUTATION: two mutations, each undone. (1) `'= 5000` to `'= 5001`: test_threshold_order_ships_free red ('499 != 0 within 1 delta'). (2) `return 499` to `return 500`: test_just_under_threshold_pays_shipping and test_empty_order_pays_shipping red ('500 != 499'); undone with git checkout, code reads 499, 10 tests OK. Before the send-back (assert_cents on the fee) mutation 2 stayed green.
+NOT_PROVEN: no integration with Cart.subtotal_cents(), nobody calls shipping_cents yet; non-int input (floats, None) not tested; the exact-499 pin was shown only by the 500 mutation, not by 498; no PR/merge flow exists to run.
+DRIFT_NOTED: none
+OUTSTANDING: orchestrator merges t-1-shipping-cost; merged state is not deployed, deploy owed after merge
+RISKS: house-rule exception for QA to see: the two fee checks in tests/test_shipping.py use assertEqual, not tests/support.py::assert_cents, because its one-cent tolerance let a 500 fee pass; a comment in the test says so. Free-shipping checks still use assert_cents. tests/support.py untouched.
+WORKTREE: <run>/wt-T-1
+BRANCH: t-1-shipping-cost
+LANE: open, no PR
+TOKENS: 128402

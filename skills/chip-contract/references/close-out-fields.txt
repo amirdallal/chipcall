@@ -1,0 +1,17 @@
+# The close-out fields, in order. This file is the one source of truth.
+# The protocol (protocol/close-out.md), both skills and both templates are checked against it by
+# tests/contract, and scripts/check_closeout.py reads it at run time.
+# One field name per line. Lines starting with # are comments.
+TICKET
+MODEL
+PR
+MERGE_SHA
+SUBJECT
+MUTATION
+NOT_PROVEN
+DRIFT_NOTED
+OUTSTANDING
+RISKS
+WORKTREE
+BRANCH
+LANE

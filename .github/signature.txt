@@ -1,0 +1,21 @@
+chipcall  ·  One session plans. The others each work in their own copy.
+
+╭─ WITHOUT IT ──────────────────────╮
+│ ✗ Five agents, one folder         │
+│ ✗ They step on each other         │
+│ ✗ You can't tell who did what     │
+╰───────────────────────────────────╯
+                  │
+                  ▼
+╭─ ONE PLANS, OTHERS BUILD ─────────╮
+│ • You talk to one session         │
+│ • It hands out the tasks          │
+│ • Each works in its own copy      │
+╰───────────────────────────────────╯
+                  │
+                  ▼
+╭─ WITH IT ─────────────────────────╮
+│ ✓ Each one tells you what it did  │
+│ ✓ And what it couldn't prove      │
+│ ✓ You check it, then merge        │
+╰───────────────────────────────────╯

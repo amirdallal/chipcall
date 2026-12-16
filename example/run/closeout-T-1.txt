@@ -1,0 +1,18 @@
+PR open: none (no PR service). Branch `t-1-shipping-cost` is pushed to local origin at commit 5bf172e and is not merged.
+
+I added `acme_shop/shipping.py` and `tests/test_shipping.py`. The tests cover 4999 → 499, 5000 → 0, 12000 → 0, 0 → 499, and a negative subtotal raising `ValueError`. `python -m unittest` ran 9 tests, all OK. I changed `>=` to `>` in `shipping.py`, and `test_exactly_at_the_threshold_ships_free` failed with `499 != 0`. I then restored `>=` and the suite passed again.
+
+TICKET: T-1
+MODEL: SONNET
+PR: none, local origin has no PR service; branch t-1-shipping-cost pushed
+MERGE_SHA: not merged
+SUBJECT: shipping_cents threshold behaviour in acme_shop/shipping.py (free at >= 5000 cents, else 499, negative raises)
+MUTATION: changed `>=` to `>` in shipping_cents; test_exactly_at_the_threshold_ships_free failed with "AssertionError: 499 != 0" (1 failure in 9 tests); restored to `>=`, suite green
+NOT_PROVEN: negative-subtotal and 0/4999 boundaries were not mutated individually; non-int inputs (float, None, bool) untested; no integration with Cart; only run on this machine's Python
+DRIFT_NOTED: none
+OUTSTANDING: none
+RISKS: none
+WORKTREE: <run>/wt-T-1
+BRANCH: t-1-shipping-cost
+LANE: open, no PR
+TOKENS: 139508
