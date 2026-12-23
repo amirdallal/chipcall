@@ -245,4 +245,4 @@ recorded over three runs, and each run's record (RUN.md, RUN-2.md, RUN-3.md) lis
 
 ---
 
-Part of [Amir Dallal's open-source work](https://github.com/amirdallal) · [checked-skills](https://github.com/amirdallal/checked-skills) · [takeout-receipt](https://github.com/amirdallal/takeout-receipt) · [webmcp-parity](https://github.com/amirdallal/webmcp-parity)
+Part of [Amir Dallal's open-source work](https://github.com/amirdallal) · [checked-skills](https://github.com/amirdallal/checked-skills) · [scar-checks](https://github.com/amirdallal/scar-checks) · [takeout-receipt](https://github.com/amirdallal/takeout-receipt) · [webmcp-parity](https://github.com/amirdallal/webmcp-parity)
