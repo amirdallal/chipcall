@@ -25,14 +25,26 @@ from _prstate import (GhUnavailable, OutOfTime, _git, branch_merged, commit_cove
 
 
 def python_command(executable=sys.executable, which=shutil.which):
-    """How to start the Python this hook runs under: its plain name when PATH finds a real one by that name
-    (`python3` on Debian, Ubuntu and macOS, `python` on Windows), else its full path. A bare `python` is
-    missing on Debian and Ubuntu, and on Windows a name PATH resolves to the Store stub runs nothing."""
-    path = (executable or "python3").replace("\\", "/")  # split the same way on every OS
-    name = os.path.splitext(path.rsplit("/", 1)[-1])[0]
-    found = which(name) if name else None
-    if found and "WindowsApps" not in found:
-        return name
+    """A command that starts Python 3 in the agent's shell: the running interpreter's own name when PATH
+    finds a real one by it (`python3` on Debian, Ubuntu and macOS, `python` on Windows), else `py -3`, else
+    the interpreter's full path. A bare `python` is missing on Debian and Ubuntu, and on Windows a name PATH
+    resolves to the Store stub runs nothing. `py -3` comes before a full path because a quoted path does
+    not run as a command in PowerShell."""
+    def real(cmd):
+        found = which(cmd)
+        return bool(found) and "WindowsApps" not in found
+
+    path = (executable or "").replace("\\", "/")  # split the same way on every OS
+    name = path.rsplit("/", 1)[-1]
+    if name.lower().endswith(".exe"):
+        name = name[:-4]
+    for cmd in ([name] if name else ["python3", "python"]):
+        if real(cmd):
+            return cmd
+    if real("py"):
+        return "py -3"
+    if not path:
+        return "python3"
     return '"%s"' % path if " " in path else path
 
 

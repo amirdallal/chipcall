@@ -236,8 +236,8 @@ python3 scripts/lane.py close  --path <worktree> [--repo <checkout>] [--branch <
 python3 scripts/lane.py status --repo <checkout>
 ```
 
-On Windows type `python` where it says `python3`. The lane guard's refusals name the command with the
-Python the hook itself runs under.
+On Windows type `python` (or `py -3`) where it says `python3`. The lane guard's refusals name the
+command with a Python that runs on your machine.
 
 `close` applies the same checks, and also refuses the primary checkout, a locked worktree, a worktree with
 changed or untracked files, and a worktree your shell is standing in. With `--delete-remote` it also asks

@@ -3,7 +3,7 @@
 
   python3 scripts/lane.py close  --path <worktree> [--repo <checkout>] [--branch <name>] [--delete-remote] [--dry-run]
   python3 scripts/lane.py status --repo <checkout>
-  (on Windows, `python` in place of `python3`)
+  (on Windows, `python` or `py -3` in place of `python3`)
 
 `close` refuses unless GitHub (through `gh`) says a PR from the lane's branch MERGED and none is still
 OPEN, the local branch tip is inside the merged PR, the worktree has no changed or untracked files, it is

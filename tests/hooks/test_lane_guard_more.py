@@ -196,18 +196,33 @@ class TheCommandItPointsAt(unittest.TestCase):
         self.assertEqual(lane_guard.python_command("C:\\Python312\\python.exe",
                                                    lambda n: "C:\\Python312\\python.exe"), "python")
 
-    def test_full_path_when_the_name_is_missing_or_the_store_stub(self):
+    def test_a_versioned_name_is_kept_whole(self):
         import lane_guard
-        self.assertEqual(lane_guard.python_command("/opt/py/bin/python3.12", lambda n: None), "/opt/py/bin/python3.12")
-        stub = "D:\\Local\\Microsoft\\WindowsApps\\python.exe"  # where the Store stub sits on PATH
-        self.assertEqual(lane_guard.python_command("C:\\Program Files\\Python312\\python.exe", lambda n: stub),
-                         '"C:/Program Files/Python312/python.exe"')
+        self.assertEqual(lane_guard.python_command("/opt/py/bin/python3.12", lambda n: "/opt/py/bin/" + n),
+                         "python3.12")
 
-    def test_the_refusal_uses_it(self):
+    def test_py_launcher_then_full_path_when_the_name_is_missing_or_the_store_stub(self):
         import lane_guard
-        self.assertTrue(lane_guard.LANE.startswith(lane_guard.python_command() + " "), lane_guard.LANE)
-        first = lane_guard.LANE.split(" ", 1)[0].strip('"')
-        self.assertTrue(shutil.which(first) or os.path.isfile(first), lane_guard.LANE)
+        stub = "D:\\Local\\Microsoft\\WindowsApps\\python.exe"  # where the Store stub sits on PATH
+        exe = "C:\\Program Files\\Python312\\python.exe"
+        self.assertEqual(lane_guard.python_command(exe, lambda n: "C:\\Windows\\py.exe" if n == "py" else stub),
+                         "py -3")
+        self.assertEqual(lane_guard.python_command(exe, lambda n: stub), '"C:/Program Files/Python312/python.exe"')
+        self.assertEqual(lane_guard.python_command("/opt/py/bin/python3.12", lambda n: None), "/opt/py/bin/python3.12")
+
+    def test_no_executable_falls_back_to_a_name_on_path(self):
+        import lane_guard
+        self.assertEqual(lane_guard.python_command("", lambda n: "/usr/bin/python3" if n == "python3" else None),
+                         "python3")
+        self.assertEqual(lane_guard.python_command("", lambda n: "C:\\Py\\python.exe" if n == "python" else None),
+                         "python")
+
+    def test_the_refusal_names_a_python_this_machine_runs(self):
+        import lane_guard
+        cmd = lane_guard.python_command()
+        self.assertTrue(lane_guard.LANE.startswith(cmd + " "), lane_guard.LANE)
+        exe = "py" if cmd == "py -3" else cmd.strip('"')
+        self.assertTrue(shutil.which(exe) or os.path.isfile(exe), lane_guard.LANE)
 
 
 if __name__ == "__main__":
