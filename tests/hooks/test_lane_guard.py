@@ -18,7 +18,7 @@ class LaneGuard(GitCase):
         self.set_prs({"t-12-cart": [("OPEN", 7)]})
         reason = self.guard("git branch -D t-12-cart")
         self.assertIn("PR #7 on this branch is still OPEN", reason)
-        self.assertIn("scripts/lane.py close", reason)
+        self.assertRegex(reason, r'"[^"]*/scripts/lane\.py" close --path <worktree>')
         self.set_prs({"t-12-cart": [("MERGED", 7)]})
         self.assertIsNone(self.guard("git branch -D t-12-cart"))
 

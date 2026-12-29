@@ -173,8 +173,9 @@ where chipcall is installed):
 ```
 Lane guard refused to delete branch t-12-percentage-discount: no pull request was ever opened from this
 branch. A branch is deleted only after its pull request MERGED; deleting the branch of an open PR closes
-that PR. Once it has merged, close the lane with `python3 <kit>/scripts/lane.py close --path <worktree>`,
-which checks again and removes the worktree and branch together.
+that PR. Once it has merged, close the lane with
+`python3 "<kit>/scripts/lane.py" close --path <worktree>`, which checks again and removes the worktree and
+branch together.
 ```
 
 ### The worked example's numbers
