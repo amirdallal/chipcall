@@ -18,12 +18,13 @@ function it tests. The sessions were not told.
 
 ## Run it yourself
 
-1. Copy `acme-shop/` to a new folder, `git init`, and commit it on `main`. Give it a remote with pull
-   requests if you can; the run above used a local bare repo, so its chips pushed branches instead.
+1. Copy `example/acme-shop/` from a clone of this repo to a new folder, run `git init -b main` there, and
+   commit it. Give it a remote with pull requests if you can; the run above used a local bare repo, so its
+   chips pushed branches instead.
 2. Install chipcall (see the [main README](../README.md#quick-start)) and open one session in that folder.
 3. Tell it: "Load the chipcall orchestrator skill. Mint one chip per ticket in BACKLOG.md and start them."
 4. Compare what you get with [RUN.md](RUN.md). If the orchestrator spots the planted test before it mints
    T-2, as it did in our run, that is the protocol working one step early.
 
-Tests for the starting point: `python -m unittest` in `acme-shop/` (4 tests, all pass, including the planted
-one).
+Tests for the starting point: `python3 -m unittest` in `acme-shop/` (`python -m unittest` on Windows; 4 tests,
+all pass, including the planted one).
