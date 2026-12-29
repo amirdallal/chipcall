@@ -12,6 +12,7 @@ refused, and the reason points at `lane.py close`. This guards against accidents
 boundary. Reading the command is in _lane_targets.py; this file asks GitHub and git about each target.
 """
 import os
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,7 +23,21 @@ from _lane_targets import UNSURE, local_path, ref_name, targets  # noqa: E402
 from _prstate import (GhUnavailable, OutOfTime, _git, branch_merged, commit_covered, gh_repo,  # noqa: E402
                       repo_slug, start_budget, time_left, tip_covered, unique_commits)
 
-LANE = "python %s close --path <worktree>" % os.path.join(os.path.dirname(HERE), "scripts", "lane.py").replace("\\", "/")
+
+def python_command(executable=sys.executable, which=shutil.which):
+    """How to start the Python this hook runs under: its plain name when PATH finds a real one by that name
+    (`python3` on Debian, Ubuntu and macOS, `python` on Windows), else its full path. A bare `python` is
+    missing on Debian and Ubuntu, and on Windows a name PATH resolves to the Store stub runs nothing."""
+    name = os.path.splitext(os.path.basename(executable or ""))[0]
+    found = which(name) if name else None
+    if found and "WindowsApps" not in found:
+        return name
+    path = (executable or "python3").replace("\\", "/")
+    return '"%s"' % path if " " in path else path
+
+
+LANE = "%s %s close --path <worktree>" % (
+    python_command(), os.path.join(os.path.dirname(HERE), "scripts", "lane.py").replace("\\", "/"))
 DEADLINE = 45  # seconds; the wiring gives the hook 60, and a hook killed by its timeout lets the command run
 OUT_OF_TIME = "Lane guard ran out of time checking this command; nothing was deleted. Use `%s`." % LANE
 

@@ -1,6 +1,7 @@
 """Lane guard edge cases found by an outside review: shell forms that hid a delete, names it cannot read,
 remote tips, tags, heredocs and paths."""
 import os
+import shutil
 import unittest
 
 from helpers import GitCase, git
@@ -184,6 +185,29 @@ class Tips(GitCase):
         self.set_prs({"t-12-cart": [("MERGED", 7)]})
         rel = "../" + self.lane.name
         self.assertIsNone(self.guard("git worktree remove %s" % rel))
+
+
+class TheCommandItPointsAt(unittest.TestCase):
+    """The refusal names a lane.py command the agent can run: never a bare `python` on Debian or Ubuntu."""
+
+    def test_plain_name_when_path_finds_it(self):
+        import lane_guard
+        self.assertEqual(lane_guard.python_command("/usr/bin/python3", lambda n: "/usr/bin/" + n), "python3")
+        self.assertEqual(lane_guard.python_command("C:\\Python312\\python.exe",
+                                                   lambda n: "C:\\Python312\\python.exe"), "python")
+
+    def test_full_path_when_the_name_is_missing_or_the_store_stub(self):
+        import lane_guard
+        self.assertEqual(lane_guard.python_command("/opt/py/bin/python3.12", lambda n: None), "/opt/py/bin/python3.12")
+        stub = "D:\\Local\\Microsoft\\WindowsApps\\python.exe"  # where the Store stub sits on PATH
+        self.assertEqual(lane_guard.python_command("C:\\Program Files\\Python312\\python.exe", lambda n: stub),
+                         '"C:/Program Files/Python312/python.exe"')
+
+    def test_the_refusal_uses_it(self):
+        import lane_guard
+        self.assertTrue(lane_guard.LANE.startswith(lane_guard.python_command() + " "), lane_guard.LANE)
+        first = lane_guard.LANE.split(" ", 1)[0].strip('"')
+        self.assertTrue(shutil.which(first) or os.path.isfile(first), lane_guard.LANE)
 
 
 if __name__ == "__main__":
