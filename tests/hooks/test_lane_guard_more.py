@@ -217,6 +217,14 @@ class TheCommandItPointsAt(unittest.TestCase):
         self.assertEqual(lane_guard.python_command("", lambda n: "C:\\Py\\python.exe" if n == "python" else None),
                          "python")
 
+    def test_a_script_path_with_a_space_stays_one_word(self):
+        import shlex
+        import lane_guard
+        cmd = lane_guard.lane_command("python3", "/home/first last/.claude/kit/scripts/lane.py")
+        self.assertEqual(shlex.split(cmd)[:3], ["python3", "/home/first last/.claude/kit/scripts/lane.py", "close"])
+        self.assertIn('"%s"' % os.path.join(os.path.dirname(lane_guard.HERE), "scripts", "lane.py").replace("\\", "/"),
+                      lane_guard.LANE)
+
     def test_the_refusal_names_a_python_this_machine_runs(self):
         import lane_guard
         cmd = lane_guard.python_command()

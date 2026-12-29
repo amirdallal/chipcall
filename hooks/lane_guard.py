@@ -48,8 +48,13 @@ def python_command(executable=sys.executable, which=shutil.which):
     return '"%s"' % path if " " in path else path
 
 
-LANE = "%s %s close --path <worktree>" % (
-    python_command(), os.path.join(os.path.dirname(HERE), "scripts", "lane.py").replace("\\", "/"))
+def lane_command(python, script):
+    """The close command the refusals name. The script path is always in double quotes, which bash, zsh and
+    PowerShell all take as one argument, so a kit folder with a space in it still works."""
+    return '%s "%s" close --path <worktree>' % (python, script.replace("\\", "/"))
+
+
+LANE = lane_command(python_command(), os.path.join(os.path.dirname(HERE), "scripts", "lane.py"))
 DEADLINE = 45  # seconds; the wiring gives the hook 60, and a hook killed by its timeout lets the command run
 OUT_OF_TIME = "Lane guard ran out of time checking this command; nothing was deleted. Use `%s`." % LANE
 
