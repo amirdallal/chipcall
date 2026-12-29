@@ -28,11 +28,11 @@ def python_command(executable=sys.executable, which=shutil.which):
     """How to start the Python this hook runs under: its plain name when PATH finds a real one by that name
     (`python3` on Debian, Ubuntu and macOS, `python` on Windows), else its full path. A bare `python` is
     missing on Debian and Ubuntu, and on Windows a name PATH resolves to the Store stub runs nothing."""
-    name = os.path.splitext(os.path.basename(executable or ""))[0]
+    path = (executable or "python3").replace("\\", "/")  # split the same way on every OS
+    name = os.path.splitext(path.rsplit("/", 1)[-1])[0]
     found = which(name) if name else None
     if found and "WindowsApps" not in found:
         return name
-    path = (executable or "python3").replace("\\", "/")
     return '"%s"' % path if " " in path else path
 
 
