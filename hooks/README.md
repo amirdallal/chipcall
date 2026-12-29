@@ -232,9 +232,12 @@ deletes it by hand.
 ### lane.py
 
 ```
-python scripts/lane.py close  --path <worktree> [--repo <checkout>] [--branch <name>] [--delete-remote] [--dry-run]
-python scripts/lane.py status --repo <checkout>
+python3 scripts/lane.py close  --path <worktree> [--repo <checkout>] [--branch <name>] [--delete-remote] [--dry-run]
+python3 scripts/lane.py status --repo <checkout>
 ```
+
+On Windows type `python` (or `py -3`) where it says `python3`. The lane guard's refusals name the
+command with a Python that runs on your machine.
 
 `close` applies the same checks, and also refuses the primary checkout, a locked worktree, a worktree with
 changed or untracked files, and a worktree your shell is standing in. With `--delete-remote` it also asks

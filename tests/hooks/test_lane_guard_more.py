@@ -1,6 +1,7 @@
 """Lane guard edge cases found by an outside review: shell forms that hid a delete, names it cannot read,
 remote tips, tags, heredocs and paths."""
 import os
+import shutil
 import unittest
 
 from helpers import GitCase, git
@@ -184,6 +185,44 @@ class Tips(GitCase):
         self.set_prs({"t-12-cart": [("MERGED", 7)]})
         rel = "../" + self.lane.name
         self.assertIsNone(self.guard("git worktree remove %s" % rel))
+
+
+class TheCommandItPointsAt(unittest.TestCase):
+    """The refusal names a lane.py command the agent can run: never a bare `python` on Debian or Ubuntu."""
+
+    def test_plain_name_when_path_finds_it(self):
+        import lane_guard
+        self.assertEqual(lane_guard.python_command("/usr/bin/python3", lambda n: "/usr/bin/" + n), "python3")
+        self.assertEqual(lane_guard.python_command("C:\\Python312\\python.exe",
+                                                   lambda n: "C:\\Python312\\python.exe"), "python")
+
+    def test_a_versioned_name_is_kept_whole(self):
+        import lane_guard
+        self.assertEqual(lane_guard.python_command("/opt/py/bin/python3.12", lambda n: "/opt/py/bin/" + n),
+                         "python3.12")
+
+    def test_py_launcher_then_full_path_when_the_name_is_missing_or_the_store_stub(self):
+        import lane_guard
+        stub = "D:\\Local\\Microsoft\\WindowsApps\\python.exe"  # where the Store stub sits on PATH
+        exe = "C:\\Program Files\\Python312\\python.exe"
+        self.assertEqual(lane_guard.python_command(exe, lambda n: "C:\\Windows\\py.exe" if n == "py" else stub),
+                         "py -3")
+        self.assertEqual(lane_guard.python_command(exe, lambda n: stub), '"C:/Program Files/Python312/python.exe"')
+        self.assertEqual(lane_guard.python_command("/opt/py/bin/python3.12", lambda n: None), "/opt/py/bin/python3.12")
+
+    def test_no_executable_falls_back_to_a_name_on_path(self):
+        import lane_guard
+        self.assertEqual(lane_guard.python_command("", lambda n: "/usr/bin/python3" if n == "python3" else None),
+                         "python3")
+        self.assertEqual(lane_guard.python_command("", lambda n: "C:\\Py\\python.exe" if n == "python" else None),
+                         "python")
+
+    def test_the_refusal_names_a_python_this_machine_runs(self):
+        import lane_guard
+        cmd = lane_guard.python_command()
+        self.assertTrue(lane_guard.LANE.startswith(cmd + " "), lane_guard.LANE)
+        exe = "py" if cmd == "py -3" else cmd.strip('"')
+        self.assertTrue(shutil.which(exe) or os.path.isfile(exe), lane_guard.LANE)
 
 
 if __name__ == "__main__":
