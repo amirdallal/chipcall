@@ -5,6 +5,7 @@ says it is the Windows form. A fenced line that starts with a `$ ` prompt fails 
 
 Run: python -m unittest discover -s tests/install
 """
+import json
 import re
 import unittest
 from pathlib import Path
@@ -46,6 +47,17 @@ class ReadmeCommands(unittest.TestCase):
                 for command in commands:
                     if BARE_PYTHON.search(command) and not (not fenced and "Windows" in line):
                         self.fail("%s:%d says `python`, missing on Debian and Ubuntu: %s" % (name, number, command))
+
+    def test_the_manual_settings_example_runs_on_debian_and_ubuntu(self):
+        text = (ROOT / "hooks" / "README.md").read_text(encoding="utf-8")
+        example = json.loads(text.split("```json", 1)[1].split("```", 1)[0])
+        commands = [h["command"] for groups in example["hooks"].values() for g in groups for h in g["hooks"]]
+        self.assertTrue(commands)
+        for command in commands:
+            self.assertTrue(command.startswith("python3 <kit>/hooks/"), command)
+            self.assertTrue((ROOT / command.split()[1].replace("<kit>/", "")).is_file(), command)
+        wired = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+        self.assertEqual(sorted(example["hooks"]), sorted(wired))
 
     def test_quick_start_says_what_to_type_on_windows(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")

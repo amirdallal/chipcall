@@ -16,28 +16,30 @@ use your agent's own worktree support or `git worktree add`.
 ## Wiring
 
 A plugin wires these in `hooks/hooks.json`. In a settings file it looks like this (`<kit>` is where the
-kit lives; a plugin uses `${CLAUDE_PLUGIN_ROOT}`):
+kit lives; a plugin uses `${CLAUDE_PLUGIN_ROOT}`). On Windows write `python` (or `py -3`) where it says
+`python3`. If `<kit>` has a space in it, put the script path in escaped quotes, as in
+`"python3 \"<kit>/hooks/lane_guard.py\""`.
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
       {"matcher": "Bash|PowerShell", "hooks": [
-        {"type": "command", "command": "python <kit>/hooks/lane_guard.py", "timeout": 60},
-        {"type": "command", "command": "python <kit>/hooks/heavy_job_queue.py acquire", "timeout": 150}
+        {"type": "command", "command": "python3 <kit>/hooks/lane_guard.py", "timeout": 60},
+        {"type": "command", "command": "python3 <kit>/hooks/heavy_job_queue.py acquire", "timeout": 150}
       ]}
     ],
     "PostToolUse": [
       {"matcher": "Bash|PowerShell", "hooks": [
-        {"type": "command", "command": "python <kit>/hooks/heavy_job_queue.py release", "timeout": 30}]}
+        {"type": "command", "command": "python3 <kit>/hooks/heavy_job_queue.py release", "timeout": 30}]}
     ],
     "PostToolUseFailure": [
       {"matcher": "Bash|PowerShell", "hooks": [
-        {"type": "command", "command": "python <kit>/hooks/heavy_job_queue.py release", "timeout": 30}]}
+        {"type": "command", "command": "python3 <kit>/hooks/heavy_job_queue.py release", "timeout": 30}]}
     ],
-    "Stop": [{"hooks": [{"type": "command", "command": "python <kit>/hooks/heavy_job_queue.py end", "timeout": 30}]}],
-    "SubagentStop": [{"hooks": [{"type": "command", "command": "python <kit>/hooks/heavy_job_queue.py end", "timeout": 30}]}],
-    "SessionEnd": [{"hooks": [{"type": "command", "command": "python <kit>/hooks/heavy_job_queue.py end", "timeout": 30}]}]
+    "Stop": [{"hooks": [{"type": "command", "command": "python3 <kit>/hooks/heavy_job_queue.py end", "timeout": 30}]}],
+    "SubagentStop": [{"hooks": [{"type": "command", "command": "python3 <kit>/hooks/heavy_job_queue.py end", "timeout": 30}]}],
+    "SessionEnd": [{"hooks": [{"type": "command", "command": "python3 <kit>/hooks/heavy_job_queue.py end", "timeout": 30}]}]
   }
 }
 ```
