@@ -22,8 +22,7 @@ fields a chip ends its report with. Its MUTATION field names the change that mad
 
 ## See it work
 
-<!-- The 30 to 60 second recording goes here (Amir records it at the publish gate). Until then, the
-     before-and-after below is copied from the recorded run in example/RUN.md. -->
+<!-- The before-and-after below is copied from the recorded run in example/RUN.md. -->
 
 This was recorded from one run on a small made-up repo, with one orchestrator and two chips. It caught a
 planted bad test. By its own pass rule the run still counts as a fail, and the plugin and its hooks weren't
@@ -51,7 +50,8 @@ The whole run, with both close-outs, is in [example/RUN.md](example/RUN.md).
 ## Quick start
 
 You need Claude Code, git, Python 3, and the GitHub CLI (`gh`) signed in, with your repo on GitHub.
-chipcall is a Claude Code plugin. In a terminal:
+The commands in this README say `python3`, which is the name on Linux and macOS; on Windows type `python`
+(or `py`) instead. chipcall is a Claude Code plugin. In a terminal:
 
 ```
 claude plugin marketplace add amirdallal/chipcall
@@ -67,7 +67,8 @@ for each."
 No GitHub remote, or no `gh`? The lane guard then refuses every lane removal. Close the lane by hand from a
 terminal outside Claude Code, in your main checkout with `main` up to date: `git worktree remove <path>`,
 `git branch --unset-upstream <branch>`, then `git branch -d <branch>`. Without the middle step, `-d` can
-delete a branch that was pushed but never merged into `main`. If `-d` refuses, keep the branch; never use
+delete a branch that was pushed but never merged into `main`. If the middle step says the branch has no
+upstream, that is fine; go on to `-d`. If `-d` refuses, keep the branch; never use
 `-D` here ([hooks/README.md](hooks/README.md) explains why).
 
 This install path was checked on Windows with a local copy of the repo. The recorded runs did not use it;
@@ -133,25 +134,36 @@ The pieces:
    app's worktree option, which failed in run 2), opens a PR and ends with a close-out block. The orchestrator runs the
    validator on it, checks the PR, and reads MUTATION. If the check could never have failed, the chip gets it
    back. You or the orchestrator merge the PR; a chip merges only if its prompt says so.
-5. After a PR merges, the orchestrator closes the lane with `python scripts/lane.py close --path <worktree>`
-   (the script is in this repo, or in the plugin's folder after an install). It removes the worktree and
-   branch only once GitHub says the PR merged.
+5. After a PR merges, the orchestrator closes the lane with `python3 scripts/lane.py close --path <worktree>`
+   (the script is in this repo, or after an install in the plugin's folder,
+   `plugins/cache/chipcall/chipcall/<version>/` inside the `.claude` folder in your home folder). It removes the worktree
+   and branch only once GitHub says the PR merged.
 
 The [worked example](example/) covers steps 2 to 4 on a small made-up repo with no GitHub: two tickets and
 one planted bad check. It had no PRs, the plugin wasn't installed, and the lanes were never closed.
 
 ### Check a close-out
 
-The validator checks the shape. It does not decide whether the claims are true; the orchestrator does. From a
-clone of this repo:
+The validator checks the shape. It does not decide whether the claims are true; the orchestrator does. To
+try it, clone this repo and check one of the worked example's close-outs:
 
 ```
-$ python skills/chip-contract/scripts/check_closeout.py report.txt
+git clone https://github.com/amirdallal/chipcall.git
+cd chipcall
+python3 skills/chip-contract/scripts/check_closeout.py example/run/closeout-T-2.txt
+```
+
+On Windows type `python` where it says `python3`. That prints `close-out OK`. To check a chip's report, save its close-out block as `report.txt` and run
+`python3 skills/chip-contract/scripts/check_closeout.py report.txt`. A block with no NOT_PROVEN line and a
+MUTATION line that names no failure gets this, and exit code 1:
+
+```
 NOT_PROVEN: missing
 MUTATION: names no failure; name the change that turned the check red and the failure seen, or say the check is a proxy
-$ echo $?
-1
 ```
+
+To see the exit code, type `echo $?` in bash or zsh, `$LASTEXITCODE` in PowerShell, or `echo %errorlevel%`
+in cmd.
 
 ### The lane guard stops a branch delete
 
@@ -229,7 +241,7 @@ local-only repo can't close its lanes through chipcall.
 Almost all of it was written by Claude (Opus 5.5 and Sonnet 5.5) in Claude Code, working under this same
 protocol: each part was one chip with its own ticket, worktree and close-out. Amir Dallal wrote the tickets'
 goals, chose the picture, and reviews every PR before it merges. The protocol text is based on incidents from
-his own multi-session work, rewritten in general terms. The checks are tests: `python -m unittest discover`
+his own multi-session work, rewritten in general terms. The checks are tests: `python3 -m unittest discover`
 runs the contract tests (the protocol, skills and templates must agree on the close-out fields), `tests/hooks`
 runs the hook tests, and `tests/install` checks the plugin files. CI runs all three on Linux, Windows and
 macOS. Each build PR names the change that turned its main test red. The worked example in `example/` was
