@@ -6,7 +6,9 @@ Thank you for wanting to help. Issues and pull requests are welcome.
 
 - For anything larger than a small fix, open an issue first so we can agree on the approach.
 - Keep a pull request to one change. Small pull requests are reviewed faster.
-- Run the checks in the README's Quick start, and the project tests, before you open the pull request.
+- Run the tests before you open the pull request, from the repo's folder (on Windows, type `python`):
+  `python3 -m unittest discover -s tests/contract -t .`, `python3 -m unittest discover -s tests/install` and
+  `python3 -m unittest discover -s tests/hooks`. CI runs them too: see [ci.yml](.github/workflows/ci.yml).
 
 ## AI-assisted contributions
 
